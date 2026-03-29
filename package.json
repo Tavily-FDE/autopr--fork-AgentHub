@@ -1,0 +1,25 @@
+{
+  "name": "agenthub",
+  "private": true,
+  "scripts": {
+    "dev": "turbo dev",
+    "build": "turbo build",
+    "lint": "turbo lint",
+    "test": "turbo test",
+    "db:generate": "pnpm --filter @agenthub/db generate",
+    "db:migrate": "pnpm --filter @agenthub/db migrate",
+    "db:seed": "pnpm --filter @agenthub/db seed",
+    "db:studio": "pnpm --filter @agenthub/db studio",
+    "format": "prettier --write \"**/*.{ts,tsx,js,jsx,json,md}\""
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.58.2",
+    "prettier": "^3.4.2",
+    "turbo": "^2.3.3",
+    "typescript": "^5.7.3"
+  },
+  "packageManager": "pnpm@9.15.4",
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
