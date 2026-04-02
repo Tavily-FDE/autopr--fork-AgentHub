@@ -6,6 +6,7 @@
 </p>
 
 <p align="center">
+  <a href="docs/PRODUCT_GUIDE.md"><strong>Product Guide</strong></a> ·
   <a href="#getting-started"><strong>Getting Started</strong></a> ·
   <a href="#features"><strong>Features</strong></a> ·
   <a href="#architecture"><strong>Architecture</strong></a> ·
@@ -26,6 +27,10 @@
 
 AgentHub is a managed platform for deploying autonomous AI agents that go beyond simple chat — they read files, execute code, search the web, and write outputs. Think of it as **the Vercel for AI agents**: deploy in under 5 minutes with no infrastructure to manage.
 
+![Marketplace Bundle Detail](docs/screenshots/05-marketplace-bundle.png)
+
+*Bundle detail page with agent roster, reviews, and cost comparison vs. manual hiring.*
+
 ## Features
 
 - **Autonomous Execution** — Agents use up to 7 tools (file read/write, shell commands, content search, web fetch/search) with up to 25 reasoning steps per task
@@ -38,6 +43,17 @@ AgentHub is a managed platform for deploying autonomous AI agents that go beyond
 - **Real-time Monitoring** — Track every task with detailed metrics, tool call history, cost breakdown, and performance data
 - **Team Workspaces** — Multi-tenant workspaces with role-based access and usage tracking
 - **Scheduling** — Cron-based scheduled agent execution with run history
+
+## Product Guide
+
+For a comprehensive visual tour of every feature with screenshots, detailed API reference, and technical deep-dive, see the **[AgentHub Product Guide](docs/PRODUCT_GUIDE.md)**. It includes:
+
+- Visual walkthrough of all 14 platform screens with screenshots
+- The 8 autonomous agent tools and 25-step reasoning engine
+- Complete REST API reference (26+ endpoints)
+- MCP integration setup for Claude Code and Cursor
+- Agent marketplace, creator economy, A/B testing, knowledge base, and more
+- Pricing plans, supported models, and security details
 
 ## Architecture
 
