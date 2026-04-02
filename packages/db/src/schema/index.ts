@@ -11,3 +11,8 @@ export { subscriptions } from "./subscriptions";
 export { usageRecords } from "./usage-records";
 export { agentTemplates } from "./agent-templates";
 export { mcpSessions } from "./mcp-sessions";
+export { agentSchedules } from "./agent-schedules";
+export { scheduleRuns } from "./schedule-runs";
+export { agentMemories } from "./agent-memories";
+export { agentSwarms } from "./agent-swarms";
+export { taskChildren } from "./task-children";

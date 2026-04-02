@@ -7,7 +7,7 @@ export const db = drizzle({
     port: parseInt(process.env.FABRIC_SQL_PORT || "1433"),
     database: process.env.FABRIC_SQL_DATABASE || "agenthub",
     user: process.env.FABRIC_SQL_USER || "sa",
-    password: process.env.FABRIC_SQL_PASSWORD || "AgentHub@2024!",
+    password: process.env.FABRIC_SQL_PASSWORD || "YourStrong!Passw0rd",
     options: {
       encrypt: process.env.NODE_ENV === "production",
       trustServerCertificate: process.env.NODE_ENV !== "production",

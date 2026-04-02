@@ -22,6 +22,9 @@ dist/
 *.swo
 .DS_Store
 
+# Claude
+.claude/
+
 # Turbo
 .turbo/
 

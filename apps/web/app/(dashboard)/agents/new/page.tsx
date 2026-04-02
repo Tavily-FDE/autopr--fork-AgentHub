@@ -8,6 +8,8 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { TemplatePicker } from "@/components/agents/template-picker";
+import { ToolSelector, ToolSelectorLocked } from "@/components/agents/tool-selector";
+import { canUseTools, type PlanTier } from "@/lib/plans";
 
 const defaultTemplates = [
   { id: "customer-support", name: "Customer Support", description: "Handle customer inquiries with empathy and accuracy", icon: "headphones", category: "Support" },
@@ -24,7 +26,12 @@ export default function NewAgentPage() {
   const [description, setDescription] = useState("");
   const [systemPrompt, setSystemPrompt] = useState("");
   const [model, setModel] = useState("claude-sonnet-4-6");
+  const [selectedTools, setSelectedTools] = useState<string[]>([]);
   const [loading, setLoading] = useState(false);
+
+  // TODO: Fetch actual tier from subscription context
+  const currentTier: PlanTier = "pro";
+  const toolsEnabled = canUseTools(currentTier);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -38,6 +45,7 @@ export default function NewAgentPage() {
           description,
           systemPrompt,
           model,
+          tools: selectedTools,
           templateId: selectedTemplate,
         }),
       });
@@ -115,10 +123,24 @@ export default function NewAgentPage() {
                 <option value="claude-sonnet-4-6">Claude Sonnet 4.6</option>
                 <option value="claude-haiku-4-5">Claude Haiku 4.5</option>
                 <option value="claude-opus-4-6">Claude Opus 4.6</option>
-                <option value="gpt-4o">GPT-4o</option>
-                <option value="gpt-4o-mini">GPT-4o Mini</option>
-                <option value="gpt-4.1">GPT-4.1</option>
               </select>
+            </div>
+
+            <div className="space-y-2 pt-2">
+              <Label>Autonomous Tools</Label>
+              <p className="text-sm text-muted-foreground">
+                Enable tools to let your agent take actions — read files, run code, search the web.
+              </p>
+              {toolsEnabled ? (
+                <ToolSelector
+                  selectedTools={selectedTools}
+                  onToolsChange={setSelectedTools}
+                />
+              ) : (
+                <ToolSelectorLocked
+                  onUpgrade={() => router.push("/settings/billing")}
+                />
+              )}
             </div>
 
             <div className="flex gap-3 pt-2">

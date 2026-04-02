@@ -1,4 +1,4 @@
-import { mssqlTable, char, nvarchar, int, datetime2, index } from "drizzle-orm/mssql-core";
+import { mssqlTable, char, nvarchar, int, bit, datetime2, index } from "drizzle-orm/mssql-core";
 import { sql } from "drizzle-orm";
 import { agents } from "./agents";
 import { workspaces } from "./workspaces";
@@ -13,6 +13,8 @@ export const tasks = mssqlTable(
     workspaceId: char("workspace_id", { length: 36 })
       .references(() => workspaces.id)
       .notNull(),
+    parentTaskId: char("parent_task_id", { length: 36 }),
+    isCoordinator: bit("is_coordinator").default(false),
     status: nvarchar("status", { length: 20 }).default("pending"),
     input: nvarchar("input", { length: "max" }).notNull(),
     output: nvarchar("output", { length: "max" }),

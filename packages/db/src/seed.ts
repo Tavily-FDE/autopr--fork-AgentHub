@@ -8,7 +8,7 @@ async function seed() {
       port: parseInt(process.env.FABRIC_SQL_PORT || "1433"),
       database: process.env.FABRIC_SQL_DATABASE || "agenthub",
       user: process.env.FABRIC_SQL_USER || "sa",
-      password: process.env.FABRIC_SQL_PASSWORD || "AgentHub@2024!",
+      password: process.env.FABRIC_SQL_PASSWORD || "YourStrong!Passw0rd",
       options: {
         encrypt: process.env.NODE_ENV === "production",
         trustServerCertificate: process.env.NODE_ENV !== "production",
@@ -121,9 +121,114 @@ async function seed() {
     },
   ];
 
-  await db.insert(agentTemplates).values(templates);
+  // Pro agent templates — require autonomous tools (Pro/Team tier)
+  const proTemplates = [
+    {
+      name: "Code Reviewer",
+      description:
+        "Reads your codebase, analyzes patterns, checks for bugs and security issues, and writes a detailed review with line-specific feedback.",
+      category: "development",
+      icon: "code",
+      isPublic: true,
+      usageCount: 0,
+      config: JSON.stringify({
+        systemPrompt:
+          "You are an expert code reviewer. When given a task, use the file and search tools to read the relevant code. Analyze it for: bugs, security vulnerabilities (OWASP top 10), performance issues, code style inconsistencies, and missing error handling. Provide specific, actionable feedback with file paths and line numbers. Structure your review as: Summary, Critical Issues, Warnings, Suggestions.",
+        model: "claude-sonnet-4-6",
+        temperature: 0.2,
+        maxTokens: 4096,
+        tools: ["file_read", "grep", "glob"],
+        retryPolicy: { maxRetries: 2, backoffMs: 1000 },
+        timeout: 120000,
+        budget: { maxTokensPerTask: 16384 },
+      }),
+    },
+    {
+      name: "Security Scanner",
+      description:
+        "Scans your codebase for OWASP top 10 vulnerabilities, hardcoded secrets, insecure patterns, and produces a security report.",
+      category: "development",
+      icon: "shield",
+      isPublic: true,
+      usageCount: 0,
+      config: JSON.stringify({
+        systemPrompt:
+          "You are a security analyst specializing in application security. Scan the codebase using file and search tools. Look for: hardcoded secrets (API keys, passwords, tokens), SQL injection, XSS, CSRF, insecure deserialization, broken authentication, sensitive data exposure, and missing input validation. For each finding, report: severity (critical/high/medium/low), file path, line number, description, and recommended fix. Output a structured security report.",
+        model: "claude-sonnet-4-6",
+        temperature: 0.1,
+        maxTokens: 4096,
+        tools: ["file_read", "grep", "glob", "bash"],
+        retryPolicy: { maxRetries: 2, backoffMs: 1000 },
+        timeout: 180000,
+        budget: { maxTokensPerTask: 32768 },
+      }),
+    },
+    {
+      name: "Research Analyst",
+      description:
+        "Searches the web, fetches pages, compiles findings, and writes a structured research report with sources.",
+      category: "research",
+      icon: "globe",
+      isPublic: true,
+      usageCount: 0,
+      config: JSON.stringify({
+        systemPrompt:
+          "You are a thorough research analyst. When given a topic, use web search and fetch tools to find current, authoritative information. Search multiple queries to cover different angles. Fetch key pages for detailed reading. Compile your findings into a structured report with: Executive Summary, Key Findings (with source URLs), Analysis, and Recommendations. Always cite your sources.",
+        model: "claude-sonnet-4-6",
+        temperature: 0.4,
+        maxTokens: 4096,
+        tools: ["web_search", "web_fetch"],
+        retryPolicy: { maxRetries: 3, backoffMs: 2000 },
+        timeout: 180000,
+        budget: { maxTokensPerTask: 16384 },
+      }),
+    },
+    {
+      name: "Data Processor",
+      description:
+        "Reads data files, transforms and analyzes data, and writes the output in your desired format. Handles CSV, JSON, and text files.",
+      category: "data",
+      icon: "table",
+      isPublic: true,
+      usageCount: 0,
+      config: JSON.stringify({
+        systemPrompt:
+          "You are a data processing agent. You can read data files, transform them using shell commands or by writing scripts, analyze patterns, and write output files. When given a data task: 1) Read the input files to understand the format 2) Plan the transformation 3) Execute it using bash commands or by writing a script 4) Write the output file 5) Summarize what was done and key findings.",
+        model: "claude-sonnet-4-6",
+        temperature: 0.2,
+        maxTokens: 4096,
+        tools: ["file_read", "file_write", "bash"],
+        retryPolicy: { maxRetries: 2, backoffMs: 1000 },
+        timeout: 120000,
+        budget: { maxTokensPerTask: 8192 },
+      }),
+    },
+    {
+      name: "Test Generator",
+      description:
+        "Reads your source code, understands the logic, and generates comprehensive test files with good coverage.",
+      category: "development",
+      icon: "flask",
+      isPublic: true,
+      usageCount: 0,
+      config: JSON.stringify({
+        systemPrompt:
+          "You are a test engineering specialist. When pointed at source code: 1) Use glob to find relevant source files 2) Read each file to understand the logic, types, and edge cases 3) Generate comprehensive test files covering: happy path, edge cases, error handling, and boundary conditions 4) Write the test files to the appropriate test directory. Use the same testing framework already used in the project (detect from package.json or existing tests). Aim for high coverage of branches and edge cases.",
+        model: "claude-sonnet-4-6",
+        temperature: 0.3,
+        maxTokens: 4096,
+        tools: ["file_read", "file_write", "grep", "glob"],
+        retryPolicy: { maxRetries: 2, backoffMs: 1000 },
+        timeout: 180000,
+        budget: { maxTokensPerTask: 16384 },
+      }),
+    },
+  ];
 
-  console.log(`Seeded ${templates.length} agent templates successfully.`);
+  await db.insert(agentTemplates).values(templates);
+  await db.insert(agentTemplates).values(proTemplates);
+
+  console.log(`Seeded ${templates.length + proTemplates.length} agent templates (${templates.length} free + ${proTemplates.length} Pro).`);
   process.exit(0);
 }
 

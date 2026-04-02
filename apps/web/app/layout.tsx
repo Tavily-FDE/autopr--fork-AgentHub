@@ -7,7 +7,7 @@ const inter = Inter({ subsets: ["latin"] });
 export const metadata: Metadata = {
   title: "AgentHub - Deploy AI Agent Teams in Minutes",
   description:
-    "The managed platform for deploying, managing, and orchestrating AI agents. Built on open-source Paperclip.",
+    "The open-source platform for deploying, managing, and orchestrating autonomous AI agents.",
 };
 
 const hasClerk = !!process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY;

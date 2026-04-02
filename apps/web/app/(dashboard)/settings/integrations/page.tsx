@@ -46,7 +46,7 @@ export default function IntegrationsPage() {
       {/* MCP Section */}
       <div className="rounded-md border border-border/50 card-gradient p-4 space-y-3">
         <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">MCP Integration</p>
-        <p className="text-sm">Use your agents directly in <strong>Claude Code</strong>, <strong>Cursor</strong>, and 20+ MCP-compatible tools.</p>
+        <p className="text-sm">Use your agents directly in <strong>Cursor</strong>, <strong>Windsurf</strong>, and 20+ MCP-compatible tools.</p>
         <pre className="rounded-md bg-background/50 p-3 text-xs overflow-auto">
 {`{
   "mcpServers": {

@@ -1,12 +1,17 @@
+import { mkdir } from "fs/promises";
+import { resolve } from "path";
 import { db } from "@agenthub/db";
 import { tasks, agents, usageRecords } from "@agenthub/db/schema";
 import { eq, and, sql } from "drizzle-orm";
-import { PaperclipBridge } from "../engine/paperclip-bridge.js";
+import { DefaultAgentEngine } from "../engine/agent-engine.js";
 import { checkBudget } from "../engine/budget.js";
 import { calculateCost } from "../engine/cost.js";
 import { fireWebhooks } from "./fire-webhooks.js";
 
-const engine = new PaperclipBridge();
+const WORKSPACE_BASE_DIR =
+  process.env.WORKSPACE_BASE_DIR || "/tmp/agenthub-workspaces";
+
+const engine = new DefaultAgentEngine();
 
 interface TaskJobData {
   taskId: string;
@@ -51,11 +56,16 @@ export async function executeTask(data: TaskJobData) {
       throw new Error(`Budget exceeded: ${budgetCheck.reason}`);
     }
 
-    // Execute via engine
+    // Ensure workspace directory exists for sandboxed tool execution
+    const workspaceDir = resolve(WORKSPACE_BASE_DIR, workspaceId);
+    await mkdir(workspaceDir, { recursive: true });
+
+    // Execute via engine with workspace-scoped directory
     const result = await engine.executeTask({
       agentConfig,
       input,
       timeout: timeout || agentConfig.timeout || 300000,
+      workspaceDir,
     });
 
     // Update task to completed

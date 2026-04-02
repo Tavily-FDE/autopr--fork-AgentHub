@@ -4,6 +4,7 @@ export interface AgentEngine {
     input: string | Record<string, unknown>;
     timeout: number;
     signal?: AbortSignal;
+    workspaceDir?: string;
   }): Promise<TaskResult>;
 }
 
@@ -12,10 +13,21 @@ export interface AgentConfig {
   model: string;
   temperature: number;
   maxTokens: number;
-  tools?: Array<{ name: string; description: string; parameters?: Record<string, unknown> }>;
+  tools?: string[];
   retryPolicy?: { maxRetries: number; backoffMultiplier: number };
   timeout?: number;
-  budget?: { maxTokensPerDay?: number; maxTokensPerMonth?: number; maxCostPerTask?: number };
+  budget?: {
+    maxTokensPerDay?: number;
+    maxTokensPerMonth?: number;
+    maxCostPerTask?: number;
+  };
+}
+
+export interface ToolCallRecord {
+  tool: string;
+  params: Record<string, unknown>;
+  result: string;
+  durationMs: number;
 }
 
 export interface TaskResult {
@@ -23,5 +35,21 @@ export interface TaskResult {
   tokensUsed: number;
   modelCalls: number;
   toolCalls: number;
+  toolCallHistory: ToolCallRecord[];
   durationMs: number;
+}
+
+export interface ToolContext {
+  workspaceDir: string;
+  signal?: AbortSignal;
+}
+
+export interface ToolDefinition {
+  name: string;
+  description: string;
+  input_schema: Record<string, unknown>;
+  execute: (
+    params: Record<string, unknown>,
+    context: ToolContext
+  ) => Promise<string>;
 }
